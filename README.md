@@ -67,3 +67,11 @@ List pages send `search`, filter, date-range and pagination parameters to the AP
 ### 2. Separate Next.js client + standalone Express API with JWT auth
 
 Keeping the frontend and backend as separate services lets each deploy and scale independently (Vercel + Render), keeps authorization in one place on the API, and makes the API reusable by a future mobile app. The trade-off is client-side token storage, mitigated by server-side verification on every request and automatic logout on 401.
+
+## Troubleshooting
+
+- **Login fails or pages stay empty:** make sure the backend is running first and that `NEXT_PUBLIC_API_URL` points to its `/api` base (for example `http://localhost:5000/api` locally) — a missing `/api` suffix is the most common setup mistake.
+- **Browser console shows a CORS error:** add this frontend's exact origin (no trailing slash) to the backend's `CLIENT_URL` variable and redeploy/restart the backend so the new value takes effect.
+- **You are sent back to `/login` immediately:** the stored JWT has expired or the backend rejected it (401). Log in again; if it repeats, check that the backend's JWT secret has not changed between restarts.
+- **Environment variable changed but nothing happened on Vercel:** `NEXT_PUBLIC_*` values are baked in at build time, so redeploy the frontend after editing them in Vercel project settings.
+- **First request after idle is very slow:** free-tier backends (such as Render) sleep when idle and need a cold start; wait for the backend health check to respond, then retry.
